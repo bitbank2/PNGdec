@@ -935,10 +935,15 @@ PNG_STATIC int DecodePNG(PNGIMAGE *pPage, void *pUser, int iOptions)
                 }
                 break;
             case 0x49444154: //'IDAT' image data block
-                while (iLen) {
+                while (iLen && !bDone) {
                     if (iOffset >= iBytesRead) {
                         // we ran out of data; get some more
                         iBytesRead = (*pPage->pfnRead)(&pPage->PNGFile, pPage->ucFileBuf, (iLen > PNG_FILE_BUF_SIZE) ? PNG_FILE_BUF_SIZE : iLen);
+                        if (iBytesRead <= 0) {
+                            pPage->iError = PNG_DECODE_ERROR;
+                            bDone = TRUE;
+                            break;
+                        }
                         iFileOffset += iBytesRead;
                         iOffset = 0;
                     } else {
